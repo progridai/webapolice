@@ -29,5 +29,6 @@ public sealed record ConsultarClienteResult(
     IReadOnlyList<ClienteEnderecoResponse> Enderecos,
     IReadOnlyList<ClienteVinculoResponse> Vinculos,
     IReadOnlyList<ClienteDependenteResponse> Dependentes,
-    string? Re = null
+    string? Re = null,
+    string? Observacao = null
 );

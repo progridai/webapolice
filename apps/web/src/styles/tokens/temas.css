@@ -3,6 +3,8 @@
 /* Definições padrão para o Tema Claro */
 :root,
 [data-theme="light"] {
+  color-scheme: light;
+
   /* Marca e variações */
   --cor-marca-principal: var(--palette-dourado);
   --cor-marca-principal-hover: var(--palette-dourado-hover);
@@ -61,6 +63,8 @@
 
 /* Definições para o Tema Escuro */
 [data-theme="dark"] {
+  color-scheme: dark;
+
   /* Marca e variações */
   --cor-marca-principal: var(--palette-dourado);
   --cor-marca-principal-hover: var(--palette-dourado-hover);

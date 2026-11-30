@@ -211,7 +211,33 @@ figcaption { margin-top:.5rem; color:var(--muted); font-size:.85rem; }
 [hidden] { display:none !important; }
 @media(max-width:1000px) { .layout { grid-template-columns:235px minmax(0,1fr); } main { padding:1.5rem; } .chapter { padding:1.6rem; } .page-toc ul { columns:1; } }
 @media(max-width:760px) { .layout { display:block; } .topbar { padding:.6rem .8rem; } .menu-button { display:inline-block; } .print-button { font-size:.8rem; } .sidebar { display:none; position:static; height:auto; max-height:65vh; padding:.8rem; border-bottom:1px solid var(--line); } .sidebar.open { display:block; } main { padding:1rem .65rem; } .chapter { padding:1.2rem; } .search-panel { padding:1rem; } h1 { font-size:1.8rem; } .brand small { max-width:140px; } }
-@media print { @page { margin:18mm; } body { font-size:10.5pt; background:white; color:black; } .topbar,.sidebar,.search-panel,.skip,.chapter-pager,.footer,.chapter>p:first-of-type { display:none; } .layout { display:block; } main { padding:0; } .chapter { border:0; padding:0; margin:0; break-before:page; } .chapter:first-of-type { break-before:auto; } h1 { font-size:23pt; } h2 { font-size:15pt; break-after:avoid; } tr,.callout { break-inside:avoid; } .table-wrap { overflow:visible; } a { color:black; } .page-toc { background:none; border:1px solid #bbb; } }
+@media print {
+  @page { size:A4; margin:18mm;
+    @bottom-center { content:"WebApolice · Manual do Usuário | " counter(page) " de " counter(pages); font-size:8pt; color:#555; }
+  }
+  html { font-size:14px; }
+  body { font-size:10.5pt; line-height:1.4; background:white; color:black; }
+  .topbar,.sidebar,.search-panel,.skip,.chapter-pager,.footer,.chapter>p:first-of-type { display:none; }
+  .layout { display:block; } main { padding:0; }
+  .chapter { border:0; padding:0; margin:0; break-before:page; }
+  .chapter:first-of-type { break-before:auto; }
+  h1 { font-size:23pt; margin:.4em 0 .8em; }
+  h2 { font-size:15pt; margin:1.4em 0 .55em; padding-top:.65em; break-after:avoid; }
+  p { margin:.65em 0; orphans:3; widows:3; }
+  li { margin:.3em 0; } ol,ul { margin:.6em 0; }
+  table { font-size:10pt; line-height:1.35; }
+  th,td { padding:.45em .55em; }
+  thead { display:table-header-group; }
+  tr,.callout,figure { break-inside:avoid; }
+  .callout { padding:.7em .9em; }
+  .table-wrap { overflow:visible; margin:.7em 0; }
+  a { color:black; }
+  .page-toc { background:none; border:1px solid #bbb; padding:.7em 1em; font-size:10pt; }
+  .page-toc ul { columns:2; } .page-toc li { margin:.2em 0; }
+  figure { margin:1em 0; }
+  figure img { max-height:145mm; width:auto; max-width:100%; object-fit:contain; }
+  figcaption { font-size:9pt; margin-top:.4em; }
+}
 """
 
 SCRIPT = """

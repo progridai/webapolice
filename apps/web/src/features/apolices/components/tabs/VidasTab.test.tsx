@@ -102,6 +102,43 @@ const mockModulos: ApoliceModuloResult[] = [
 ];
 
 describe('VidasTab', () => {
+  it.each(['claro', 'escuro', 'sistema'] as const)(
+    'preserva as datas civis da vigência e o período ausente no tema %s',
+    (tema) => {
+      localStorage.setItem('webapolice-tema', tema);
+      try {
+        vi.mocked(useApoliceVidas).mockReturnValue({
+          data: {
+            items: [
+              {
+                ...mockVidaDireta,
+                dataInicioVigencia: '2026-01-01',
+                dataFimVigencia: '2027-12-31',
+              },
+              mockVidaSub,
+            ],
+            totalCount: 2,
+            page: 1,
+            pageSize: 10,
+          },
+          isLoading: false,
+          error: null,
+          retry: vi.fn().mockResolvedValue(undefined),
+        });
+        render(
+          <ThemeProvider>
+            <VidasTab publicId="apolice" />
+          </ThemeProvider>,
+        );
+        expect(screen.getByText('01/01/2026 até 31/12/2027')).toBeTruthy();
+        expect(screen.getByText('— até —')).toBeTruthy();
+      } finally {
+        localStorage.removeItem('webapolice-tema');
+        document.documentElement.removeAttribute('data-theme');
+      }
+    },
+  );
+
   it('consulta propostas da participação exata mesmo encerrada e sem permissão de alterar Vida', async () => {
     vi.mocked(useAuthorization).mockReturnValue(
       makeAuthorization({

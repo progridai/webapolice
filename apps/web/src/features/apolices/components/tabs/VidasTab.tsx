@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { formatarDataOuVazio } from '../../../../shared/utils/formatters';
 import { useApoliceVidas } from '../../hooks/useApoliceVidas';
 import {
   DataTable,
@@ -233,11 +234,11 @@ export const VidasTab: React.FC<VidasTabProps> = ({
         render: (vida) => (
           <span className="text-texto-secundario text-sm">
             {vida.dataInicioVigencia
-              ? new Date(vida.dataInicioVigencia).toLocaleDateString('pt-BR')
+              ? formatarDataOuVazio(vida.dataInicioVigencia)
               : '—'}
             {' até '}
             {vida.dataFimVigencia
-              ? new Date(vida.dataFimVigencia).toLocaleDateString('pt-BR')
+              ? formatarDataOuVazio(vida.dataFimVigencia)
               : '—'}
           </span>
         ),

@@ -22,6 +22,8 @@ A primeira parcela tem origem na ativação da Proposta com plano financeiro nat
 
 Os valores e a alíquota conferidos ficam registrados. Uma mudança posterior no cadastro do IOF não recalcula automaticamente o plano já confirmado. Mudanças de início ou condições antes da ativação podem exigir nova conferência.
 
+A competência inicial deve ser a partir do mês de início da vigência e posterior ao último fechamento da Apólice. Se o mês escolhido já pertence a um ciclo fechado, a conferência é bloqueada. Confira a próxima competência permitida e seu vencimento, preservando a referência original do calendário nas novas versões e reinclusões. Não reabra ou altere o histórico para incluir uma parcela tardia.
+
 ## Entender a Primeira Parcela
 
 A primeira parcela é mensal e integral; não é proporcional à quantidade de dias de cobertura. Ela é gerada uma única vez na ativação quando há plano financeiro nativo, inclusive na efetivação de início agendado.

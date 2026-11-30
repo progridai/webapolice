@@ -111,13 +111,22 @@ Use a criação de nova versão oferecida no detalhe para uma Proposta elegível
 
 **Resultado esperado:** nova preparação ligada à origem e histórico preservado. Preparar a nova versão não encerra a anterior. A troca ocorre na efetivação válida da sucessora, imediatamente ou na data agendada.
 
+Confira os beneficiários novamente: a nova preparação pode iniciar sem beneficiários, mesmo quando a versão anterior os possui. Informe os nomes, parentescos e participações da nova versão e complete 100% antes da confirmação.
+
 Se a substituição falhar na validação, a anterior não deve ser considerada substituída apenas porque a tentativa foi criada. Confira o resultado e o histórico.
 
 ## Gerir o Agendamento de Início
 
 Abra a Proposta confirmada para início futuro. Em **Gerenciar agendamento**, quando elegível, use **Reagendar início** ou **Cancelar agendamento**, com os dados e justificativas exigidos.
 
-Para reagendar, informe a nova data, confira as validações e refaça a conferência financeira quando solicitada. Não trate o reagendamento como edição livre das condições.
+Para reagendar:
+
+1. Selecione **Reagendar início**, informe outra data futura e preencha a justificativa.
+2. Use **Salvar nova data** e confira o início atualizado e o registro da alteração no histórico.
+3. Abra **Conferir financeiro novamente**. Se a tela informar que as condições precisam de nova conferência, revise a competência inicial, o primeiro vencimento e o Ramo para o IOF. A data de início já acompanha o agendamento e não é alterada nessa conferência.
+4. Use **Conferir primeira parcela**, revise os valores e conclua em **Salvar financeiro conferido**.
+
+A versão anterior permanece vigente até a ativação da nova. O reagendamento não gera cobrança e não representa edição livre das condições. Mesmo ao mudar o início dentro do mesmo mês, confira novamente o financeiro quando solicitado.
 
 Para cancelar antes do início, confira que está encerrando o agendamento correto. Essa operação não representa cancelamento de uma cobertura já vigente e não reativa versões anteriores.
 

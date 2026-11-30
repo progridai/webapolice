@@ -200,7 +200,8 @@ internal sealed class ClientesQueries : IClientesQueries
             enderecos,
             vinculos,
             dependentes,
-            baseInfo.c.Re
+            baseInfo.c.Re,
+            baseInfo.c.Observacao
         );
     }
 }

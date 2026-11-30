@@ -1,5 +1,7 @@
 # Módulo Clientes: Detalhes
 
+> Referência atual — 25/11/2026: A manutenção de vínculos e a identificação das participações em Apólices foram entregues no [81](81-vinculos-clientes-participacoes.md); a consulta de propostas pelo vínculo está no [101](101-consulta-propostas-vinculo-cliente.md). Isso não declara concluída a manutenção geral de dependentes. Consulte o [índice atual 106](106-indice-funcional-atual.md).
+
 Estado conferido no código em 21/10/2026. Validações gerais em [29 — Estabilização do Frontend](29-estabilizacao-frontend.md) e correções de identificadores, endereços e filtros em [34 — Estabilização de Clientes e Apólices](34-estabilizacao-clientes-referencias-apolices.md).
 
 ## Objetivo
@@ -18,6 +20,7 @@ O parâmetro denominado `id` na rota é um UUID público. O controller recebe `G
 - **Endpoint Back-end:** `GET /api/clientes/{id}`
 
 ## Documentos e dados técnicos
+- Continuidade de 26/11/2026: o detalhe passa a devolver `observacao` de `cadastro.cliente`, já gravada pelo cadastro e pela edição. O campo opcional foi acrescentado ao final do resultado sem remover propriedades ou alterar endpoints. A interface já o consome tanto nos detalhes quanto no preenchimento da edição; omiti-lo deixava a observação invisível e o formulário vazio. A consulta não substitui uma observação ausente pela da Pessoa compartilhada. Testes PostgreSQL cobrem texto em Title Case, ausência de observação e o nome JSON `observacao`. Não há migration, reprocessamento histórico nem nova classificação humana: `Observacao` já pertence às listas compartilhadas C#/TypeScript/SQL.
 - A página utiliza `documentoMascarado` para a exibição do documento principal e dos dependentes.
 - O contrato atual também retorna `documento` completo, utilizado para preencher a edição. Portanto, a máscara de apresentação não significa que o contrato trafegue somente o valor mascarado.
 - Chaves normalizadas de busca e `legado_id` não fazem parte do contrato do detalhe.

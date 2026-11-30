@@ -39,6 +39,8 @@ As cores funcionais **não fazem parte** da paleta de marketing da marca e são 
 
 ## 2. Acessibilidade e Contraste (WCAG)
 
+Os seletores compartilhados de tema em `apps/web/src/styles/tokens/temas.css` declaram `color-scheme: light` e `color-scheme: dark`, respectivamente. Essa indicação mantém os controles nativos do navegador, incluindo o ícone e o seletor de calendário dos campos de data, compatíveis com o tema efetivo. No modo Sistema, vale o tema resolvido pelo provedor existente. Não substituir os controles por filtros de cor locais nem alterar valores de data para ajustar sua apresentação.
+
 Para garantir conformidade com as diretrizes WCAG (mínimo de **4.5:1** para texto normal e **3:1** para textos grandes):
 
 ### Contraste da Marca Principal

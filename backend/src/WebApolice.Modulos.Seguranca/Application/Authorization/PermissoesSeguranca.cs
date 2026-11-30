@@ -189,5 +189,10 @@ public static class PermissoesSeguranca
         {
             public const string Utilizar = "crm.discador_voip.utilizar";
         }
+
+        public static class Comtele
+        {
+            public const string Utilizar = "crm.comtele.utilizar";
+        }
     }
 }

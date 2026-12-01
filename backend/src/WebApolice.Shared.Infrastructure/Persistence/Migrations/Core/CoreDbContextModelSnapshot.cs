@@ -277,6 +277,11 @@ namespace WebApolice.Shared.Infrastructure.Persistence.Migrations.Core
                         .HasColumnName("created_at")
                         .HasDefaultValueSql("now()");
 
+                    b.Property<string>("Observacao")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("observacao");
+
                     b.Property<long>("PessoaId")
                         .HasColumnType("bigint")
                         .HasColumnName("pessoa_id");

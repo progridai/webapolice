@@ -15,6 +15,8 @@ public partial class PessoaContato
 
     public string? ValorNormalizado { get; set; }
 
+    public string? Observacao { get; set; }
+
     public bool Principal { get; set; }
 
     public bool Ativo { get; set; }

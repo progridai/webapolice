@@ -183,6 +183,9 @@ public partial class CoreDbContext : global::WebApolice.Shared.Infrastructure.Pe
             entity.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("now()")
                 .HasColumnName("created_at");
+            entity.Property(e => e.Observacao)
+                .HasMaxLength(500)
+                .HasColumnName("observacao");
             entity.Property(e => e.PessoaId).HasColumnName("pessoa_id");
             entity.Property(e => e.Principal).HasColumnName("principal");
             entity.Property(e => e.TipoContato)

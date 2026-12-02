@@ -13,6 +13,7 @@ import {
 import { useAuthorization } from '../../../auth/AuthorizationProvider';
 import { formatarPremio } from '../../../shared/utils/formatters';
 import { planoModuloApi } from '../api/planoModulo.api';
+import { CalculoModuloEditor } from './CalculoModuloEditor';
 import type {
   ConfiguracaoPlanoModulo,
   PlanoModulo,
@@ -47,6 +48,7 @@ export function PlanoModuloEditor({
   const [erro, setErro] = useState('');
   const [carregando, setCarregando] = useState(true);
   const [editarPlano, setEditarPlano] = useState(false);
+  const [mostrarCalculo, setMostrarCalculo] = useState(false);
   const [editarCobertura, setEditarCobertura] = useState<
     CoberturaModulo | null | undefined
   >(undefined);
@@ -172,6 +174,27 @@ export function PlanoModuloEditor({
       )}
       {plano && (
         <>
+          <Button
+            variant="secondary"
+            onClick={() => setMostrarCalculo((v) => !v)}
+            aria-expanded={mostrarCalculo}
+          >
+            {mostrarCalculo
+              ? 'Ocultar regras de capital e taxas'
+              : 'Configurar capital e taxas'}
+          </Button>
+          {mostrarCalculo && (
+            <CalculoModuloEditor
+              key={`${plano.publicId}:${plano.coberturas
+                .map((c) => `${c.publicId}-${c.ativo}`)
+                .sort()
+                .join(',')}`}
+              apolicePublicId={apolicePublicId}
+              moduloPublicId={moduloPublicId}
+              coberturas={plano.coberturas}
+              podeAlterar={!!podeAlterar && plano.ativo}
+            />
+          )}
           <div className="flex justify-between items-center gap-3">
             <h4 className="font-medium">Coberturas do Plano</h4>
             {podeAlterar && plano.ativo && editarCobertura === undefined && (
@@ -221,7 +244,6 @@ export function PlanoModuloEditor({
                         {c.nome}
                         <div className="text-texto-secundario text-xs">
                           {c.nomeReduzido}
-                          {c.basica ? ` • ${c.basica}` : ''}
                         </div>
                       </td>
                       <td className="p-2">{formatarPremio(c.premioTitular)}</td>

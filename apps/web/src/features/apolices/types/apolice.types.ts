@@ -183,6 +183,7 @@ export interface ApoliceHistoricoResult {
 }
 
 export interface ApoliceSubgrupoResult {
+  codigo?: string | null;
   subgrupoPublicId: string;
   nome: string;
   convenioCobrancaPublicId?: string | null;
@@ -193,12 +194,14 @@ export interface ApoliceSubgrupoResult {
 }
 
 export interface CriarSubgrupoApoliceRequest {
+  codigo: string;
   nome: string;
   convenioCobrancaPublicId?: string | null;
   observacao?: string | null;
 }
 
 export interface AlterarSubgrupoApoliceRequest {
+  codigo: string;
   nome: string;
   convenioCobrancaPublicId?: string | null;
   observacao?: string | null;

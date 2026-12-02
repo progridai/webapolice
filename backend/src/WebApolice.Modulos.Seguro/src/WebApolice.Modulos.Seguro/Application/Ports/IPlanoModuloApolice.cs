@@ -23,6 +23,8 @@ public sealed record CoberturaModuloOpcao(Guid PublicId, string Nome);
 
 public interface IPlanoModuloApolice
 {
+    Task<ConfiguracaoCalculoModuloDto> ObterCalculoAsync(Guid apolice, Guid modulo, CancellationToken ct);
+    Task<ConfiguracaoCalculoModuloDto> SalvarCalculoAsync(Guid apolice, Guid modulo, CalculoModuloDados dados, CancellationToken ct);
     Task<CatalogoPagina<CoberturaModuloOpcao>> OpcoesCoberturasAsync(Guid apolice, Guid modulo, int pagina, int tamanho, CancellationToken ct);
     Task<ConfiguracaoPlanoModuloDto> ObterAsync(Guid apolice, Guid modulo, CancellationToken ct);
     Task<PlanoModuloDto> SalvarPlanoAsync(Guid apolice, Guid modulo, PlanoModuloDados dados, CancellationToken ct);

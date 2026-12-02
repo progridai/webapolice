@@ -14,6 +14,9 @@ public class ApoliceSubgrupoModel
     public long ApoliceId { get; set; }
     public long? ConvenioCobrancaId { get; set; }
 
+    /// <summary>Código numérico técnico. Nulo apenas nos registros legados.</summary>
+    public string? Codigo { get; set; }
+
     /// <summary>
     /// Nome do Subgrupo. Identificação funcional definida pelo negócio.
     /// O sistema não interpreta o nome; ele é apenas informativo.

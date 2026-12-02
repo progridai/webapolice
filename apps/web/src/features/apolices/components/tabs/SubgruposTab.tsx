@@ -71,6 +71,11 @@ export const SubgruposTab: React.FC<SubgruposTabProps> = ({ publicId }) => {
 
   const colunas: Column<ApoliceSubgrupoResult>[] = [
     {
+      key: 'codigo',
+      label: 'Código do Subgrupo',
+      render: (row) => row.codigo ?? 'Pendente',
+    },
+    {
       key: 'nome',
       label: 'Nome',
       render: (row) => (

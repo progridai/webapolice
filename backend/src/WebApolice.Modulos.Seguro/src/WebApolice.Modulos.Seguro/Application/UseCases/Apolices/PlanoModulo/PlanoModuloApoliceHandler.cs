@@ -6,6 +6,14 @@ namespace WebApolice.Modulos.Seguro.Application.UseCases.Apolices.PlanoModulo;
 
 public sealed class PlanoModuloApoliceHandler(IPlanoModuloApolice cadastro)
 {
+    public Task<ConfiguracaoCalculoModuloDto> ObterCalculoAsync(Guid apolice, Guid modulo, CancellationToken ct) =>
+        cadastro.ObterCalculoAsync(apolice, modulo, ct);
+
+    public Task<ConfiguracaoCalculoModuloDto> SalvarCalculoAsync(Guid apolice, Guid modulo, CalculoModuloDados dados, CancellationToken ct)
+    {
+        ValidacaoCalculoModulo.Validar(dados);
+        return cadastro.SalvarCalculoAsync(apolice, modulo, dados, ct);
+    }
     public Task<CatalogoPagina<CoberturaModuloOpcao>> OpcoesCoberturasAsync(Guid apolice, Guid modulo, int pagina, int tamanho, CancellationToken ct) =>
         cadastro.OpcoesCoberturasAsync(apolice, modulo, Math.Max(1, pagina), Math.Clamp(tamanho, 1, 100), ct);
 

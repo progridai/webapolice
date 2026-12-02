@@ -358,6 +358,27 @@ namespace WebApolice.Modulos.Seguro.Infrastructure.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("ativo");
 
+                    b.Property<bool>("BasicaCalculo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("basica_calculo");
+
+                    b.Property<decimal?>("CapitalFixo")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("capital_fixo");
+
+                    b.Property<decimal?>("CapitalMaximo")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("capital_maximo");
+
+                    b.Property<decimal?>("CapitalMinimo")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("capital_minimo");
+
                     b.Property<long>("CoberturaId")
                         .HasColumnType("bigint")
                         .HasColumnName("cobertura_id");
@@ -371,6 +392,16 @@ namespace WebApolice.Modulos.Seguro.Infrastructure.Migrations
                     b.Property<DateTimeOffset?>("DeletedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("deleted_at");
+
+                    b.Property<decimal?>("PassoCapital")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("passo_capital");
+
+                    b.Property<decimal?>("PercentualBasica")
+                        .HasPrecision(9, 4)
+                        .HasColumnType("numeric(9,4)")
+                        .HasColumnName("percentual_basica");
 
                     b.Property<decimal>("PremioConjuge")
                         .HasPrecision(18, 2)
@@ -387,6 +418,15 @@ namespace WebApolice.Modulos.Seguro.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("public_id")
                         .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<int?>("SorteiosMes")
+                        .HasColumnType("integer")
+                        .HasColumnName("sorteios_mes");
+
+                    b.Property<string>("TipoCapital")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("tipo_capital");
 
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .ValueGeneratedOnAdd()
@@ -409,8 +449,19 @@ namespace WebApolice.Modulos.Seguro.Infrastructure.Migrations
                         .HasDatabaseName("ix_apolice_modulo_cobertura_apolice_modulo_plano_id_cobertura_")
                         .HasFilter("deleted_at IS NULL");
 
+                    b.HasIndex(new[] { "ApoliceModuloPlanoId" }, "ux_modulo_basica_calculo")
+                        .IsUnique()
+                        .HasDatabaseName("ix_apolice_modulo_cobertura_apolice_modulo_plano_id")
+                        .HasFilter("basica_calculo AND ativo AND deleted_at IS NULL");
+
                     b.ToTable("apolice_modulo_cobertura", "seguro", t =>
                         {
+                            t.HasCheckConstraint("ck_modulo_capital_basica", "(NOT basica_calculo OR tipo_capital = 'BASICA') AND (tipo_capital IS DISTINCT FROM 'BASICA' OR basica_calculo)");
+
+                            t.HasCheckConstraint("ck_modulo_capital_tipo", "tipo_capital IS NULL OR tipo_capital IN ('BASICA','PERCENTUAL','FIXO')");
+
+                            t.HasCheckConstraint("ck_modulo_capital_valores", "(capital_minimo IS NULL OR capital_minimo > 0) AND (capital_maximo IS NULL OR capital_maximo >= capital_minimo) AND (passo_capital IS NULL OR passo_capital > 0) AND (capital_fixo IS NULL OR capital_fixo > 0) AND (percentual_basica IS NULL OR percentual_basica > 0) AND (sorteios_mes IS NULL OR sorteios_mes > 0)");
+
                             t.HasCheckConstraint("ck_modulo_cobertura_premios", "premio_titular >= 0 AND premio_conjuge >= 0");
                         });
                 });
@@ -545,6 +596,17 @@ namespace WebApolice.Modulos.Seguro.Infrastructure.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("reajuste");
 
+                    b.Property<int>("RevisaoCalculo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("revisao_calculo");
+
+                    b.Property<string>("TipoTaxa")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("tipo_taxa");
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
@@ -566,6 +628,8 @@ namespace WebApolice.Modulos.Seguro.Infrastructure.Migrations
                     b.ToTable("apolice_modulo_plano", "seguro", t =>
                         {
                             t.HasCheckConstraint("ck_modulo_plano_nome", "length(btrim(nome)) > 0");
+
+                            t.HasCheckConstraint("ck_modulo_tipo_taxa", "tipo_taxa IS NULL OR tipo_taxa IN ('GLOBAL','COBERTURA')");
                         });
                 });
 
@@ -875,6 +939,11 @@ namespace WebApolice.Modulos.Seguro.Infrastructure.Migrations
                         .HasDefaultValue(true)
                         .HasColumnName("ativo");
 
+                    b.Property<string>("Codigo")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("codigo");
+
                     b.Property<long?>("ConvenioCobrancaId")
                         .HasColumnType("bigint")
                         .HasColumnName("convenio_cobranca_id");
@@ -924,7 +993,15 @@ namespace WebApolice.Modulos.Seguro.Infrastructure.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_apolice_subgrupo_public_id");
 
-                    b.ToTable("apolice_subgrupo", "seguro");
+                    b.HasIndex("ApoliceId", "Codigo")
+                        .IsUnique()
+                        .HasDatabaseName("ux_apolice_subgrupo_apolice_codigo")
+                        .HasFilter("deleted_at IS NULL AND codigo IS NOT NULL");
+
+                    b.ToTable("apolice_subgrupo", "seguro", t =>
+                        {
+                            t.HasCheckConstraint("ck_apolice_subgrupo_codigo", "codigo IS NULL OR codigo ~ '^(0|[1-9][0-9]{0,29})$'");
+                        });
                 });
 
             modelBuilder.Entity("WebApolice.Modulos.Seguro.Domain.Modelos.ApoliceVidaModel", b =>
@@ -1124,6 +1201,76 @@ namespace WebApolice.Modulos.Seguro.Infrastructure.Migrations
                         .HasFilter("(legado_id IS NOT NULL)");
 
                     b.ToTable("cobertura", "seguro");
+                });
+
+            modelBuilder.Entity("WebApolice.Modulos.Seguro.Domain.Modelos.ModuloCoberturaCapitalModel", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("ApoliceModuloCoberturaId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("apolice_modulo_cobertura_id");
+
+                    b.Property<decimal>("Valor")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("valor");
+
+                    b.HasKey("Id")
+                        .HasName("pk_apolice_modulo_cobertura_capital");
+
+                    b.HasIndex("ApoliceModuloCoberturaId", "Valor")
+                        .IsUnique()
+                        .HasDatabaseName("ix_apolice_modulo_cobertura_capital_apolice_modulo_cobertura_i");
+
+                    b.ToTable("apolice_modulo_cobertura_capital", "seguro", t =>
+                        {
+                            t.HasCheckConstraint("ck_modulo_capital_opcao", "valor > 0");
+                        });
+                });
+
+            modelBuilder.Entity("WebApolice.Modulos.Seguro.Domain.Modelos.ModuloCoberturaFaixaModel", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("ApoliceModuloCoberturaId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("apolice_modulo_cobertura_id");
+
+                    b.Property<int>("IdadeAte")
+                        .HasColumnType("integer")
+                        .HasColumnName("idade_ate");
+
+                    b.Property<int>("IdadeDe")
+                        .HasColumnType("integer")
+                        .HasColumnName("idade_de");
+
+                    b.Property<decimal>("TaxaPorMil")
+                        .HasPrecision(18, 8)
+                        .HasColumnType("numeric(18,8)")
+                        .HasColumnName("taxa_por_mil");
+
+                    b.HasKey("Id")
+                        .HasName("pk_apolice_modulo_cobertura_faixa");
+
+                    b.HasIndex("ApoliceModuloCoberturaId", "IdadeDe")
+                        .IsUnique()
+                        .HasDatabaseName("ix_apolice_modulo_cobertura_faixa_apolice_modulo_cobertura_id_");
+
+                    b.ToTable("apolice_modulo_cobertura_faixa", "seguro", t =>
+                        {
+                            t.HasCheckConstraint("ck_modulo_faixa", "idade_de >= 0 AND idade_ate <= 120 AND idade_de <= idade_ate AND taxa_por_mil >= 0");
+                        });
                 });
 
             modelBuilder.Entity("WebApolice.Modulos.Seguro.Domain.Modelos.MovimentoTipo", b =>
@@ -3133,6 +3280,30 @@ namespace WebApolice.Modulos.Seguro.Infrastructure.Migrations
                     b.Navigation("ApoliceSubgrupo");
                 });
 
+            modelBuilder.Entity("WebApolice.Modulos.Seguro.Domain.Modelos.ModuloCoberturaCapitalModel", b =>
+                {
+                    b.HasOne("WebApolice.Modulos.Seguro.Domain.Modelos.ApoliceModuloCoberturaModel", "Cobertura")
+                        .WithMany("Capitais")
+                        .HasForeignKey("ApoliceModuloCoberturaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_apolice_modulo_cobertura_capital_apolice_modulo_cobertura_a");
+
+                    b.Navigation("Cobertura");
+                });
+
+            modelBuilder.Entity("WebApolice.Modulos.Seguro.Domain.Modelos.ModuloCoberturaFaixaModel", b =>
+                {
+                    b.HasOne("WebApolice.Modulos.Seguro.Domain.Modelos.ApoliceModuloCoberturaModel", "Cobertura")
+                        .WithMany("Faixas")
+                        .HasForeignKey("ApoliceModuloCoberturaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_apolice_modulo_cobertura_faixa_apolice_modulo_cobertura_apo");
+
+                    b.Navigation("Cobertura");
+                });
+
             modelBuilder.Entity("WebApolice.Modulos.Seguro.Domain.Modelos.ParcelaCompetencia", b =>
                 {
                     b.HasOne("WebApolice.Modulos.Seguro.Domain.Modelos.ApoliceModel", "Apolice")
@@ -3424,6 +3595,13 @@ namespace WebApolice.Modulos.Seguro.Infrastructure.Migrations
                     b.Navigation("Subestipulantes");
 
                     b.Navigation("Vidas");
+                });
+
+            modelBuilder.Entity("WebApolice.Modulos.Seguro.Domain.Modelos.ApoliceModuloCoberturaModel", b =>
+                {
+                    b.Navigation("Capitais");
+
+                    b.Navigation("Faixas");
                 });
 
             modelBuilder.Entity("WebApolice.Modulos.Seguro.Domain.Modelos.ApoliceModuloModel", b =>

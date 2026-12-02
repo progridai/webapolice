@@ -156,11 +156,11 @@ public sealed class CatalogosWorkflowTests : IAsyncLifetime
         var convenio = await CriarConvenio(); var a = await CriarApolice(); var b = await CriarApolice();
         var repo = new SubgruposCadastroRepository(_seguro, _convenios, _operacao);
         var handler = new CriarSubgrupoApoliceHandler(repo);
-        var primeiro = await handler.Handle(new() { ApolicePublicId = a.PublicId, Nome = "Matriz", ConvenioCobrancaPublicId = convenio.PublicId }, default);
-        await handler.Handle(new() { ApolicePublicId = a.PublicId, Nome = "Filial", ConvenioCobrancaPublicId = convenio.PublicId }, default);
+        var primeiro = await handler.Handle(new() { ApolicePublicId = a.PublicId, Codigo = "1", Nome = "Matriz", ConvenioCobrancaPublicId = convenio.PublicId }, default);
+        await handler.Handle(new() { ApolicePublicId = a.PublicId, Codigo = "2", Nome = "Filial", ConvenioCobrancaPublicId = convenio.PublicId }, default);
         var rows = await new ApolicesQueries(_seguro, _convenios).ListarSubgruposAsync(a.PublicId, default);
         Assert.Equal(2, rows.Count); Assert.All(rows, e => Assert.Equal(convenio.PublicId, e.ConvenioCobrancaPublicId));
-        await Assert.ThrowsAsync<ValidacaoException>(() => repo.SalvarAsync(b.PublicId, primeiro, "Inválido", null, convenio.PublicId, default));
+        await Assert.ThrowsAsync<ValidacaoException>(() => repo.SalvarAsync(b.PublicId, primeiro, "Inválido", null, "1", convenio.PublicId, default));
         Assert.Null(await new ApolicesQueries(_seguro, _convenios).ObterSubgrupoPorPublicIdAsync(b.PublicId, primeiro, default));
     }
 
@@ -172,13 +172,13 @@ public sealed class CatalogosWorkflowTests : IAsyncLifetime
         await Assert.ThrowsAsync<ValidacaoException>(() => handler.Handle(new() { ApolicePublicId = a.PublicId, Nome = "Sem convênio" }, default));
         var legacy = new ApoliceSubgrupoModel { PublicId = Guid.NewGuid(), ApoliceId = a.Id, Nome = "Anterior", CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow };
         _seguro.Add(legacy); await _seguro.SaveChangesAsync();
-        await repo.SalvarAsync(a.PublicId, legacy.PublicId, "Legado editado", null, null, default);
+        await repo.SalvarAsync(a.PublicId, legacy.PublicId, "Legado editado", null, "1", null, default);
         var c = await CriarConvenio();
-        await repo.SalvarAsync(a.PublicId, legacy.PublicId, "Vinculado", null, c.PublicId, default);
+        await repo.SalvarAsync(a.PublicId, legacy.PublicId, "Vinculado", null, "1", c.PublicId, default);
         await _convenios.AlterarStatusAsync(c.PublicId, false, default);
-        await repo.SalvarAsync(a.PublicId, legacy.PublicId, "Preservado", null, c.PublicId, default);
-        await Assert.ThrowsAsync<ValidacaoException>(() => repo.SalvarAsync(a.PublicId, legacy.PublicId, "Removido", null, null, default));
-        await Assert.ThrowsAsync<ValidacaoException>(() => handler.Handle(new() { ApolicePublicId = a.PublicId, Nome = "Inativo", ConvenioCobrancaPublicId = c.PublicId }, default));
+        await repo.SalvarAsync(a.PublicId, legacy.PublicId, "Preservado", null, "1", c.PublicId, default);
+        await Assert.ThrowsAsync<ValidacaoException>(() => repo.SalvarAsync(a.PublicId, legacy.PublicId, "Removido", null, "1", null, default));
+        await Assert.ThrowsAsync<ValidacaoException>(() => handler.Handle(new() { ApolicePublicId = a.PublicId, Codigo = "3", Nome = "Inativo", ConvenioCobrancaPublicId = c.PublicId }, default));
     }
 
     [Fact]

@@ -42,6 +42,8 @@ public partial class SeguroDbContext
         modelBuilder.ApplyConfiguration(new ApoliceModuloConfiguration());
         modelBuilder.ApplyConfiguration(new ApoliceModuloPlanoConfiguration());
         modelBuilder.ApplyConfiguration(new ApoliceModuloCoberturaConfiguration());
+        modelBuilder.ApplyConfiguration(new ModuloCoberturaFaixaConfiguration());
+        modelBuilder.ApplyConfiguration(new ModuloCoberturaCapitalConfiguration());
         
         // Atualiza a configuração do Propostum
         modelBuilder.Entity<ApoliceRamoModel>().Property(e => e.PublicId).HasDefaultValueSql("gen_random_uuid()");

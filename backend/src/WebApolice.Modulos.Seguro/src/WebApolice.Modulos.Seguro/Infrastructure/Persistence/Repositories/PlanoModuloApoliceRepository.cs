@@ -8,7 +8,7 @@ using WebApolice.SharedKernel.Application.Exceptions;
 
 namespace WebApolice.Modulos.Seguro.Infrastructure.Persistence.Repositories;
 
-public sealed class PlanoModuloApoliceRepository(SeguroDbContext db, OperacaoAuditada auditoria) : IPlanoModuloApolice
+public sealed partial class PlanoModuloApoliceRepository(SeguroDbContext db, OperacaoAuditada auditoria) : IPlanoModuloApolice
 {
     public async Task<CatalogoPagina<CoberturaModuloOpcao>> OpcoesCoberturasAsync(Guid apolice, Guid modulo, int pagina, int tamanho, CancellationToken ct)
     {
@@ -69,6 +69,8 @@ public sealed class PlanoModuloApoliceRepository(SeguroDbContext db, OperacaoAud
             if (e is null && await db.ApoliceModuloCoberturas.AnyAsync(c => c.ApoliceModuloPlanoId == plano.Id && c.CoberturaId == cadastro.Id && c.DeletedAt == null, token))
                 throw new ValidacaoException("Esta Cobertura já está vinculada ao Plano. Edite ou reative o vínculo existente.");
             if (e is not null) e.Cobertura = cadastro;
+            if (e is { BasicaCalculo: true } && !dados.Ativo && await db.ApoliceModuloCoberturas.AnyAsync(c => c.ApoliceModuloPlanoId == plano.Id && c.Id != e.Id && c.Ativo && c.DeletedAt == null && c.TipoCapital == "PERCENTUAL", token))
+                throw new ValidacaoException("Troque a Cobertura básica ou ajuste as dependentes antes de inativá-la.");
             object? antes = e is null ? null : Snapshot(apolice, modulo, Dto(e));
             if (e is null)
             {
@@ -79,6 +81,7 @@ public sealed class PlanoModuloApoliceRepository(SeguroDbContext db, OperacaoAud
             e.PremioTitular = dados.PremioTitular!.Value;
             e.PremioConjuge = dados.PremioConjuge!.Value;
             e.Ativo = dados.Ativo; e.UpdatedAt = DateTimeOffset.UtcNow;
+            plano.RevisaoCalculo++;
             await db.SaveChangesAsync(token);
             var dto = Dto(e);
             return (dto, e.PublicId.ToString(), antes, (object?)Snapshot(apolice, modulo, dto));

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   Modal,
@@ -44,12 +44,14 @@ export function SubgrupoApoliceModal({
   const [falhaOpcoes, setFalhaOpcoes] = useState(false);
   const {
     register,
+    control,
     handleSubmit,
     setError: setFieldError,
     formState: { errors },
   } = useForm<SubgrupoApoliceFormValues>({
     resolver: zodResolver(subgrupoApoliceSchema),
     defaultValues: {
+      codigo: subgrupoEdicao?.codigo ?? '',
       nome: subgrupoEdicao?.nome ?? '',
       observacao: subgrupoEdicao?.observacao ?? '',
       convenioCobrancaPublicId: subgrupoEdicao?.convenioCobrancaPublicId ?? '',
@@ -157,14 +159,40 @@ export function SubgrupoApoliceModal({
             {error}
           </Alert>
         )}
-        <FormField label="Nome" required error={errors.nome?.message}>
-          <Input
-            required
-            maxLength={200}
-            {...register('nome')}
-            disabled={submitting}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <FormField label="Nome" required error={errors.nome?.message}>
+            <Input
+              required
+              maxLength={200}
+              {...register('nome')}
+              disabled={submitting}
+            />
+          </FormField>
+          <Controller
+            name="codigo"
+            control={control}
+            render={({ field }) => (
+              <FormField
+                label="Código do Subgrupo"
+                required
+                error={errors.codigo?.message}
+              >
+                <Input
+                  {...field}
+                  id="subgrupo-codigo"
+                  required
+                  inputMode="numeric"
+                  pattern="[0-9]+"
+                  maxLength={30}
+                  onChange={(event) =>
+                    field.onChange(event.target.value.replace(/[^0-9]/g, ''))
+                  }
+                  disabled={submitting}
+                />
+              </FormField>
+            )}
           />
-        </FormField>
+        </div>
         <FormField
           label="Convênio de Cobrança"
           required={

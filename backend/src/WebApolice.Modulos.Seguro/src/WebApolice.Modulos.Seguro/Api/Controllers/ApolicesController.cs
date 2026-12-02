@@ -461,6 +461,7 @@ public class ApolicesController : ControllerBase
         {
             ApolicePublicId = publicId,
             Nome = request.Nome,
+            Codigo = request.Codigo,
             Observacao = request.Observacao,
             ConvenioCobrancaPublicId = request.ConvenioCobrancaPublicId
         };
@@ -482,6 +483,7 @@ public class ApolicesController : ControllerBase
             ApolicePublicId = publicId,
             SubgrupoPublicId = subgrupoPublicId,
             Nome = request.Nome,
+            Codigo = request.Codigo,
             Observacao = request.Observacao,
             ConvenioCobrancaPublicId = request.ConvenioCobrancaPublicId
         };

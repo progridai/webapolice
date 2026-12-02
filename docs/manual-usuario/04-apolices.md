@@ -47,6 +47,14 @@ Uma sequência útil é conferir **Ramos e Configurações**, organizar **Subgru
 
 Para alterar um vínculo, use a edição da própria linha ou registro. A situação do cadastro global e a situação do vínculo são controles diferentes; confira ambos quando uma seleção estiver indisponível.
 
+## Cadastrar ou Editar um Subgrupo
+
+Na aba **Subgrupos**, informe **Nome** e **Código do Subgrupo** no cadastro ou
+na edição. O código é obrigatório, aceita até 30 dígitos e não pode se repetir
+na mesma Apólice, mesmo em Subgrupos inativos. Zeros à esquerda não diferenciam
+códigos: `001` e `1` representam o mesmo código. Apólices diferentes podem usar
+o mesmo código. Registros antigos sem código pedem o preenchimento na edição.
+
 ## Configurar Plano e Coberturas
 
 **Antes de começar:** a Cobertura deve existir no cadastro compartilhado; a Apólice e o Módulo precisam permitir a alteração.
@@ -67,6 +75,28 @@ Ao cadastrar um novo vínculo de Módulo, **Salvar vínculo e continuar** permit
 **Resultado esperado:** Plano com as Coberturas e os prêmios corretos para aquele vínculo de Módulo naquela Apólice.
 
 ## Alterar uma Cobertura do Plano
+
+Para preparar as regras de capital e precificação, abra **Configurar capital e
+taxas** em Plano e Coberturas do Módulo. Escolha taxa global do pacote ou taxa
+individual por cobertura e marque uma única **Básica** usando **Tornar básica**.
+Na básica, informe capital mínimo, máximo e passo. **Definir/editar planos de
+capital** permite restringir as opções oferecidas na venda; sem opções explícitas,
+o intervalo e o passo serão utilizados na etapa futura de cálculo.
+
+Nas complementares, escolha **Percentual da básica** ou **Capital próprio fixo**.
+Informe sorteios mensais somente quando aplicável. Cadastre as faixas de idade e
+as taxas por mil (‰); em taxa global, a tabela fica na básica e precifica o pacote.
+Em taxa individual, cada cobertura recebe a própria tabela. As idades inicial e
+final são inclusivas e não podem se sobrepor. Uma faixa pode conter uma única
+idade. Uma lacuna não representa taxa zero.
+
+**Modelo de faixas** baixa uma planilha `.xlsx` com as três colunas esperadas.
+**Importar do Excel** substitui as faixas do cartão somente no formulário.
+Confira os dados e use **Salvar configuração de coberturas** para gravar o
+conjunto. Se outra operação alterar as Coberturas, recarregue antes de salvar.
+A configuração prepara o cálculo futuro e não recalcula Propostas ou cobranças.
+
+### Alterar os valores já registrados no vínculo
 
 1. Localize a associação no Plano.
 2. Use **Editar vínculo**.

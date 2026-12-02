@@ -782,7 +782,7 @@ public class ApolicesQueries : IApolicesQueries
         return rows.Select(e =>
         {
             var c = e.ConvenioCobrancaId.HasValue ? refs.GetValueOrDefault(e.ConvenioCobrancaId.Value) : null;
-            return new ApoliceSubgrupoResult(e.PublicId, e.Nome, e.Observacao, e.Ativo, c?.PublicId, c?.Nome, c?.Ativo);
+            return new ApoliceSubgrupoResult(e.PublicId, e.Nome, e.Observacao, e.Ativo, c?.PublicId, c?.Nome, c?.Ativo, e.Codigo);
         }).ToList();
     }
 

@@ -4,12 +4,14 @@ namespace WebApolice.Modulos.Seguro.Application.UseCases.Apolices.CriarSubgrupo;
 
 /// <summary>
 /// Command para criar um novo Subgrupo da Apólice.
-/// O payload é simples: apenas nome e observação (opcional).
+/// Exige nome, código numérico e Convênio de Cobrança; observação é opcional.
 /// O Subgrupo pertence exclusivamente à Apólice indicada.
 /// </summary>
 public class CriarSubgrupoApoliceCommand
 {
     public Guid ApolicePublicId { get; set; }
+
+    public string Codigo { get; set; } = null!;
 
     /// <summary>
     /// Nome do Subgrupo. Identificação funcional — o sistema não interpreta o valor.

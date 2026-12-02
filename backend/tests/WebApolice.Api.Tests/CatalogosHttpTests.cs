@@ -16,6 +16,8 @@ public sealed class CatalogosHttpTests : IClassFixture<ApiTestFactory>
     [InlineData("/api/coberturas")]
     [InlineData("/api/planos")]
     [InlineData("/api/apolices/convenios-cobranca/opcoes")]
+    [InlineData("/api/apolices/8d198830-f45d-4236-8b37-80cfac9d4b89/modulos/8d198830-f45d-4236-8b37-80cfac9d4b88/plano/calculo")]
+    [InlineData("/api/apolices/8d198830-f45d-4236-8b37-80cfac9d4b89/modulos/8d198830-f45d-4236-8b37-80cfac9d4b88/plano/calculo/modelo-faixas")]
     [InlineData("/api/apolices/8d198830-f45d-4236-8b37-80cfac9d4b89/modulos/8d198830-f45d-4236-8b37-80cfac9d4b88/plano")]
     [InlineData("/api/apolices/8d198830-f45d-4236-8b37-80cfac9d4b89/modulos/8d198830-f45d-4236-8b37-80cfac9d4b88/plano/coberturas/opcoes")]
     public async Task Consultas_SemToken_ExigemAutenticacao(string path)
@@ -32,6 +34,15 @@ public sealed class CatalogosHttpTests : IClassFixture<ApiTestFactory>
     public async Task Premios_SemToken_ExigemAutenticacao(string path)
     {
         var response = await _client.PutAsJsonAsync(path, new { premioTitular = 12.34m, premioConjuge = 0m });
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+    [Theory]
+    [InlineData("calculo", "PUT")]
+    [InlineData("calculo/importar-faixas", "POST")]
+    public async Task CalculoModulo_SemToken_ExigeAutenticacao(string sufixo, string metodo)
+    {
+        var path = "/api/apolices/8d198830-f45d-4236-8b37-80cfac9d4b89/modulos/8d198830-f45d-4236-8b37-80cfac9d4b88/plano/" + sufixo;
+        var response = metodo == "PUT" ? await _client.PutAsJsonAsync(path, new { revisao = 0 }) : await _client.PostAsJsonAsync(path, new { arquivoBase64 = "" });
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
     [Fact]

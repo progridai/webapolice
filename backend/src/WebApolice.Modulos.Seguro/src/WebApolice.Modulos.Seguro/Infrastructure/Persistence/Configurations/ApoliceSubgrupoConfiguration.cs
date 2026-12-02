@@ -8,7 +8,12 @@ public class ApoliceSubgrupoConfiguration : IEntityTypeConfiguration<ApoliceSubg
 {
     public void Configure(EntityTypeBuilder<ApoliceSubgrupoModel> builder)
     {
-        builder.ToTable("apolice_subgrupo", "seguro");
+        builder.ToTable("apolice_subgrupo", "seguro", t => t.HasCheckConstraint(
+            "ck_apolice_subgrupo_codigo", "codigo IS NULL OR codigo ~ '^(0|[1-9][0-9]{0,29})$'"));
+        builder.Property(x => x.Codigo).HasColumnName("codigo").HasMaxLength(30);
+        builder.HasIndex(x => new { x.ApoliceId, x.Codigo })
+            .HasDatabaseName("ux_apolice_subgrupo_apolice_codigo")
+            .IsUnique().HasFilter("deleted_at IS NULL AND codigo IS NOT NULL");
 
         builder.HasKey(x => x.Id);
         builder.Property(x => x.ConvenioCobrancaId).HasColumnName("convenio_cobranca_id");

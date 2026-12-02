@@ -76,6 +76,8 @@ public sealed class ExclusaoVinculosApolice(SeguroDbContext db, OperacaoAuditada
             case TipoVinculoApolice.CoberturaModulo:
             {
                 var e = await Obter(db.ApoliceModuloCoberturas.Include(c => c.Plano).Where(e => e.PublicId == id && e.DeletedAt == null && e.Plano.DeletedAt == null && e.Plano.ApoliceModulo.ApoliceId == apoliceId && e.Plano.ApoliceModulo.DeletedAt == null), ct);
+                if (e.BasicaCalculo && await db.ApoliceModuloCoberturas.AnyAsync(c => c.ApoliceModuloPlanoId == e.ApoliceModuloPlanoId && c.Id != e.Id && c.Ativo && c.DeletedAt == null && c.TipoCapital == "PERCENTUAL", ct))
+                    Bloquear("coberturas dependentes desta básica; troque a básica ou ajuste as dependentes primeiro");
                 await ValidarUsoModulo(e.Plano.ApoliceModuloId, ct);
                 return Marcar(e, id);
             }

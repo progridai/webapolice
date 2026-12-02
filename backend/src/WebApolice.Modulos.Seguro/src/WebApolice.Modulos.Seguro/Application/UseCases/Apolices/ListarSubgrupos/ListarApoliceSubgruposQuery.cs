@@ -22,5 +22,6 @@ public sealed record ApoliceSubgrupoResult(
     bool Ativo,
     Guid? ConvenioCobrancaPublicId = null,
     string? ConvenioCobrancaNome = null,
-    bool? ConvenioCobrancaAtivo = null
+    bool? ConvenioCobrancaAtivo = null,
+    string? Codigo = null
 );

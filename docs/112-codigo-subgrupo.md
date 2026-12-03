@@ -51,3 +51,15 @@ Verificação local em 30/11/2026:
 
 A entrega não recebe aprovação integral do gate enquanto as pendências globais
 de formatação persistirem.
+
+## Evolução — identificação visual composta
+
+O [documento 115](115-exibicao-subgrupo-nome-codigo.md) descreve a apresentação
+`Nome (Código)` nos contratos de leitura e consumidores visuais, preservando
+campos brutos separados no cadastro/edição. Nas propostas, nome e código atuais
+vêm juntos do vínculo da própria proposta; snapshot histórico é fallback apenas
+quando não há vínculo disponível e não é regravado. Campos visuais não integram
+o hash, diferenças ou payloads auditados da revisão de condições. Esta evolução
+não exige nova migration, dependência ou alteração dos requests. Os resultados
+de validação acima são históricos; a validação desta evolução cabe a Kratos,
+sem build/testes executados pelo especialista nesta etapa.

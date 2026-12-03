@@ -288,8 +288,8 @@ export function PropostaDetalhes({
                   value={data.vinculoMatricula}
                 />
                 <DescriptionItem
-                  label="Subgrupo registrado"
-                  value={data.subgrupoNomeRegistrado}
+                  label="Subgrupo"
+                  value={data.subgrupoExibicao ?? data.subgrupoNomeRegistrado}
                 />
                 <DescriptionItem
                   label="Módulo registrado"

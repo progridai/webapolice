@@ -78,6 +78,7 @@ export const VidasTab: React.FC<VidasTabProps> = ({
     isLoading: boolean;
     acao: 'encerrar' | 'excluir';
     clienteNome?: string;
+    subgrupoExibicao?: string;
     erro?: string;
   }>({
     isOpen: false,
@@ -100,10 +101,12 @@ export const VidasTab: React.FC<VidasTabProps> = ({
     setIsModalOpen(true);
   };
 
-  const handleEncerrarClick = (vidaId: string) => {
+  const handleEncerrarClick = (vida: ApoliceVidaListItem) => {
     setConfirmDialog({
       isOpen: true,
-      vidaId,
+      vidaId: vida.apoliceVidaPublicId,
+      clienteNome: vida.clienteNome,
+      subgrupoExibicao: vida.subgrupoExibicao ?? vida.subgrupoNome,
       isLoading: false,
       acao: 'encerrar',
     });
@@ -215,7 +218,7 @@ export const VidasTab: React.FC<VidasTabProps> = ({
         label: 'Subgrupo',
         render: (vida) => (
           <span className="text-sm text-texto-principal">
-            {vida.subgrupoNome || '—'}
+            {vida.subgrupoExibicao ?? (vida.subgrupoNome || '—')}
           </span>
         ),
       },
@@ -305,7 +308,7 @@ export const VidasTab: React.FC<VidasTabProps> = ({
                 variant="text"
                 size="small"
                 className="text-error hover:bg-error/10"
-                onClick={() => handleEncerrarClick(vida.apoliceVidaPublicId)}
+                onClick={() => handleEncerrarClick(vida)}
               >
                 Encerrar
               </Button>
@@ -327,6 +330,8 @@ export const VidasTab: React.FC<VidasTabProps> = ({
                     acao: 'excluir',
                     vidaId: vida.apoliceVidaPublicId,
                     clienteNome: vida.clienteNome,
+                    subgrupoExibicao:
+                      vida.subgrupoExibicao ?? vida.subgrupoNome,
                   })
                 }
               >
@@ -469,6 +474,7 @@ export const VidasTab: React.FC<VidasTabProps> = ({
                 ? `Deseja excluir a participação de ${confirmDialog.clienteNome} nesta apólice? Ela será removida da lista de Vidas. O cadastro do cliente, a matrícula e o histórico serão preservados.`
                 : 'Deseja encerrar esta participação na Apólice? O Cadastro Global do Cliente será preservado e a participação continuará disponível no histórico.'}
             </p>
+            <p>Subgrupo: {confirmDialog.subgrupoExibicao || 'Não informado'}</p>
             {confirmDialog.erro && (
               <Alert variant="error" title="Não foi possível concluir">
                 {confirmDialog.erro}

@@ -71,15 +71,12 @@ export const SubgruposTab: React.FC<SubgruposTabProps> = ({ publicId }) => {
 
   const colunas: Column<ApoliceSubgrupoResult>[] = [
     {
-      key: 'codigo',
-      label: 'Código do Subgrupo',
-      render: (row) => row.codigo ?? 'Pendente',
-    },
-    {
       key: 'nome',
       label: 'Nome',
       render: (row) => (
-        <span className="font-medium text-texto-principal">{row.nome}</span>
+        <span className="font-medium text-texto-principal">
+          {row.nomeExibicao ?? row.nome}
+        </span>
       ),
     },
     {
@@ -120,7 +117,7 @@ export const SubgruposTab: React.FC<SubgruposTabProps> = ({ publicId }) => {
             apolicePublicId={publicId}
             tipo="subgrupos"
             vinculoPublicId={row.subgrupoPublicId}
-            identificacao={`Subgrupo ${row.nome}`}
+            identificacao={`Subgrupo ${row.nomeExibicao ?? row.nome}`}
             onSucesso={() => void refetch()}
           />
           {podeAlterar && row.ativo && (
@@ -223,7 +220,7 @@ export const SubgruposTab: React.FC<SubgruposTabProps> = ({ publicId }) => {
         onClose={() => !inativando && setSubgrupoInativacao(null)}
         onConfirm={handleConfirmaInativacao}
         title="Inativar Subgrupo"
-        description="Deseja inativar este Subgrupo da Apólice? O registro permanecerá disponível para histórico."
+        description={`Deseja inativar este Subgrupo da Apólice: ${subgrupoInativacao?.nomeExibicao ?? subgrupoInativacao?.nome ?? ''}? O registro permanecerá disponível para histórico.`}
         confirmText="Inativar"
         variant="danger"
         loading={inativando}

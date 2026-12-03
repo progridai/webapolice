@@ -86,6 +86,8 @@ export interface ApoliceVidaListItem {
   clienteDocumentoMascarado?: string;
   apoliceSubgrupoPublicId?: string;
   subgrupoNome?: string;
+  subgrupoCodigo?: string | null;
+  subgrupoExibicao?: string | null;
   apoliceModuloPublicId?: string;
   moduloNome?: string;
   dataInicioVigencia?: string;
@@ -186,6 +188,7 @@ export interface ApoliceSubgrupoResult {
   codigo?: string | null;
   subgrupoPublicId: string;
   nome: string;
+  nomeExibicao?: string;
   convenioCobrancaPublicId?: string | null;
   observacao?: string;
   ativo: boolean;

@@ -4,9 +4,13 @@ export interface OpcaoCondicoes {
 }
 export interface OpcoesCondicoes {
   modulos: OpcaoCondicoes[];
-  subgrupos: OpcaoCondicoes[];
+  subgrupos: OpcaoSubgrupoCondicoes[];
   moduloPublicId: string | null;
   subgrupoPublicId: string | null;
+}
+export interface OpcaoSubgrupoCondicoes extends OpcaoCondicoes {
+  codigo?: string | null;
+  nomeExibicao?: string;
 }
 export interface SelecaoCondicoes {
   revisaoEsperada: number;
@@ -18,6 +22,7 @@ export interface CondicoesRegistradas {
   moduloNomeRegistrado: string | null;
   subgrupoPublicId: string | null;
   subgrupoNomeRegistrado: string | null;
+  subgrupoExibicao?: string | null;
   plano: {
     publicId: string | null;
     nome: string | null;

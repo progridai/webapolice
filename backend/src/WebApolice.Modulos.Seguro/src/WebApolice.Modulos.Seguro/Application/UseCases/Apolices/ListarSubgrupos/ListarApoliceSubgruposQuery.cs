@@ -24,4 +24,7 @@ public sealed record ApoliceSubgrupoResult(
     string? ConvenioCobrancaNome = null,
     bool? ConvenioCobrancaAtivo = null,
     string? Codigo = null
-);
+)
+{
+    public string NomeExibicao => SubgrupoExibicaoFormatter.Formatar(Nome, Codigo) ?? string.Empty;
+}

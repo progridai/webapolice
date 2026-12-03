@@ -94,6 +94,43 @@ public class ApoliceVidaTests : IClassFixture<SeguroIntegrationTestFixture>
         return (apolicePublicId, clientePublicId, subgrupoPublicId, moduloPublicId, vinculo.PublicId);
     }
 
+    [Theory]
+    [InlineData(true, "123456789012345678901234567890", "Subgrupo Teste Vida (123456789012345678901234567890)")]
+    [InlineData(true, null, "Subgrupo Teste Vida")]
+    [InlineData(false, null, null)]
+    public async Task SubgrupoExibicao_VidaListaEDetalheUsamVinculoAtual(bool vinculado, string? codigo, string? esperado)
+    {
+        var data = await SeedDataAsync();
+        var subgrupo = await _fixture.DbContext.ApoliceSubgrupos.SingleAsync(s => s.PublicId == data.apoliceSubgrupoPublicId);
+        subgrupo.Codigo = codigo;
+        await _fixture.DbContext.SaveChangesAsync();
+        var criar = new CriarApoliceVidaHandler(
+            new WebApolice.Modulos.Seguro.Infrastructure.Persistence.Repositories.ApoliceVinculosRepository(_fixture.DbContext),
+            SeguroPersistenciaTestes.ConsultasCadastro(_fixture.DbContext), _fixture.OperacaoVidas, _fixture.VinculosVida);
+        var vidaId = await criar.Handle(new CriarApoliceVidaCommand
+        {
+            ApolicePublicId = data.apolicePublicId, ClientePublicId = data.clientePublicId,
+            ClienteVinculoPublicId = data.vinculoPublicId,
+            ApoliceSubgrupoPublicId = vinculado ? data.apoliceSubgrupoPublicId : null,
+            UsuarioPublicId = Guid.NewGuid()
+        }, CancellationToken.None);
+        _fixture.DbContext.ChangeTracker.Clear();
+        var queries = new ApolicesQueries(_fixture.DbContext, cadastro: SeguroPersistenciaTestes.ConsultasCadastro(_fixture.DbContext));
+        var lista = await queries.ListarVidasPaginadoAsync(data.apolicePublicId, 1, 50, null, null, null, null, null, CancellationToken.None);
+        var detalhe = await queries.ObterApoliceVidaPorPublicIdAsync(data.apolicePublicId, vidaId, CancellationToken.None);
+        Assert.NotNull(detalhe);
+        var item = Assert.Single(lista.Items);
+        Assert.Equal(vidaId, item.ApoliceVidaPublicId);
+        Assert.Equal(vidaId, detalhe.ApoliceVidaPublicId);
+        foreach (var resposta in new[] { item, detalhe })
+        {
+            var json = SubgrupoExibicaoJsonAssert.Serializar(resposta);
+            SubgrupoExibicaoJsonAssert.Texto(json, "subgrupoNome", vinculado ? "Subgrupo Teste Vida" : null);
+            SubgrupoExibicaoJsonAssert.Texto(json, "subgrupoCodigo", vinculado ? codigo : null);
+            SubgrupoExibicaoJsonAssert.Texto(json, "subgrupoExibicao", esperado);
+        }
+    }
+
     [Fact]
     public async Task CriarVida_CombinacoesValidas()
     {

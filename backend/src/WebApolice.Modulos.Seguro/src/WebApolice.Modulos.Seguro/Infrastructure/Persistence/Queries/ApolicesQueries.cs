@@ -359,7 +359,8 @@ public class ApolicesQueries : IApolicesQueries
                 v.Observacao,
                 v.ClienteVinculoId.HasValue ? vinculosDict.GetValueOrDefault(v.ClienteVinculoId.Value)?.PublicId : null,
                 v.ClienteVinculoId.HasValue ? vinculosDict.GetValueOrDefault(v.ClienteVinculoId.Value)?.Matricula : null,
-                v.PossuiPropostas
+                v.PossuiPropostas,
+                subgrupo?.Codigo
             );
         }).ToList();
 
@@ -447,7 +448,7 @@ public class ApolicesQueries : IApolicesQueries
             v.DataFimVigencia,
             v.Status,
             v.Ativo,
-            v.Observacao, vinculo?.PublicId, vinculo?.Matricula, v.PossuiPropostas
+            v.Observacao, vinculo?.PublicId, vinculo?.Matricula, v.PossuiPropostas, subgrupo?.Codigo
         );
     }
 

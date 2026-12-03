@@ -169,6 +169,151 @@ it.each(['claro', 'escuro', 'sistema'])(
     }
   },
 );
+it.each(['claro', 'escuro', 'sistema'])(
+  'SubgrupoExibicao nas opções e três resumos preserva snapshots, hash e request no tema %s',
+  async (tema) => {
+    const opcoes = {
+      modulos: [{ publicId: 'modulo', nome: 'Módulo Atual' }],
+      subgrupos: [
+        {
+          publicId: 'subgrupo',
+          nome: 'Destino',
+          codigo: '987',
+          nomeExibicao: 'Destino (987)',
+        },
+      ],
+      moduloPublicId: 'modulo',
+      subgrupoPublicId: 'subgrupo',
+    };
+    const resposta = {
+      ...comparacao,
+      atual: { ...comparacao.atual, subgrupoExibicao: 'Cadastro Atual (7)' },
+      modulo: { ...comparacao.modulo, subgrupoExibicao: 'Destino (987)' },
+      mantendoAjustes: {
+        ...comparacao.mantendoAjustes,
+        subgrupoExibicao: 'Destino (987)',
+      },
+    };
+    vi.mocked(obterOpcoesCondicoes).mockResolvedValue(opcoes);
+    vi.mocked(compararCondicoes).mockResolvedValue(resposta);
+    localStorage.setItem('webapolice-tema', tema);
+    try {
+      render(
+        <ThemeProvider>
+          <RevisaoCondicoesProposta
+            proposta={detalhe}
+            podeAlterar
+            disabled={false}
+            onBusy={vi.fn()}
+            onConcluida={vi.fn()}
+            onRecarregar={vi.fn()}
+          />
+        </ThemeProvider>,
+      );
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Revisar condições' }),
+      );
+      expect(
+        await screen.findByRole('option', { name: 'Destino (987)' }),
+      ).toHaveProperty('value', 'subgrupo');
+      expect(screen.getByRole('option', { name: 'Módulo Atual' })).toBeTruthy();
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Comparar condições' }),
+      );
+      await screen.findByRole('form', { name: 'Aplicação das condições' });
+      expect(screen.getByText('Cadastro Atual (7)')).toBeTruthy();
+      expect(screen.getByText('Destino (987)')).toBeTruthy();
+      for (const tratamento of ['MANTER', 'MODULO']) {
+        fireEvent.change(
+          screen.getByLabelText('Tratamento dos ajustes', { exact: false }),
+          { target: { value: tratamento } },
+        );
+        expect(screen.getAllByText('Destino (987)')).toHaveLength(2);
+      }
+      fireEvent.change(
+        screen.getByLabelText('Justificativa da revisão', { exact: false }),
+        { target: { value: 'Revisão Aprovada' } },
+      );
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Aplicar condições comparadas' }),
+      );
+      await waitFor(() =>
+        expect(aplicarCondicoes).toHaveBeenCalledWith(detalhe.publicId, {
+          revisaoEsperada: 0,
+          moduloPublicId: 'modulo',
+          subgrupoPublicId: 'subgrupo',
+          comparacao: 'ABC123',
+          tratamentoAjustes: 'MODULO',
+          observacao: 'Revisão Aprovada',
+        }),
+      );
+      expect(compararCondicoes).toHaveBeenCalledWith(
+        detalhe.publicId,
+        {
+          revisaoEsperada: 0,
+          moduloPublicId: 'modulo',
+          subgrupoPublicId: 'subgrupo',
+        },
+        expect.any(AbortSignal),
+      );
+      expect(obterOpcoesCondicoes).toHaveBeenCalledOnce();
+      expect(resposta.atual.subgrupoNomeRegistrado).toBe('Matriz');
+      expect(resposta.modulo.subgrupoNomeRegistrado).toBe('Matriz');
+      expect(resposta.mantendoAjustes.subgrupoNomeRegistrado).toBe('Matriz');
+      expect(resposta.comparacao).toBe('ABC123');
+    } finally {
+      localStorage.removeItem('webapolice-tema');
+      document.documentElement.removeAttribute('data-theme');
+    }
+  },
+);
+it.each(['claro', 'escuro', 'sistema'])(
+  'SubgrupoExibicao sem diferenças canônicas mantém aplicação bloqueada no tema %s',
+  async (tema) => {
+    const resposta = {
+      ...comparacao,
+      atual: { ...atual, subgrupoExibicao: 'Matriz (7)' },
+      modulo: { ...atual, subgrupoExibicao: 'Matriz (987)' },
+      mantendoAjustes: { ...atual, subgrupoExibicao: 'Matriz (987)' },
+      alteracaoModulo: false,
+      alteracaoMantendoAjustes: false,
+    };
+    vi.mocked(compararCondicoes).mockResolvedValue(resposta);
+    localStorage.setItem('webapolice-tema', tema);
+    try {
+      render(
+        <ThemeProvider>
+          <RevisaoCondicoesProposta
+            proposta={detalhe}
+            podeAlterar
+            disabled={false}
+            onBusy={vi.fn()}
+            onConcluida={vi.fn()}
+            onRecarregar={vi.fn()}
+          />
+        </ThemeProvider>,
+      );
+      await abrirComparacao();
+      expect(screen.getByText('Matriz (7)')).toBeTruthy();
+      expect(screen.getByText('Matriz (987)')).toBeTruthy();
+      for (const tratamento of ['MODULO', 'MANTER']) {
+        fireEvent.change(
+          screen.getByLabelText('Tratamento dos ajustes', { exact: false }),
+          { target: { value: tratamento } },
+        );
+        expect(
+          screen.getByRole('button', { name: 'Aplicar condições comparadas' }),
+        ).toHaveProperty('disabled', true);
+        expect(screen.getByText('Nenhuma diferença para aplicar')).toBeTruthy();
+      }
+      expect(aplicarCondicoes).not.toHaveBeenCalled();
+      expect(resposta.comparacao).toBe('ABC123');
+    } finally {
+      localStorage.removeItem('webapolice-tema');
+      document.documentElement.removeAttribute('data-theme');
+    }
+  },
+);
 it('mantém a comparação e entradas após erro, permite comparar novamente e recarregar', async () => {
   vi.mocked(aplicarCondicoes).mockRejectedValue(
     new Error('A configuração mudou. Compare novamente.'),

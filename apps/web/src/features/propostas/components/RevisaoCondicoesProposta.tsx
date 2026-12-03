@@ -299,7 +299,7 @@ function RevisaoEditor({
               <option value="">Sem Subgrupo</option>
               {opcoes.subgrupos.map((s) => (
                 <option key={s.publicId} value={s.publicId}>
-                  {s.nome}
+                  {s.nomeExibicao ?? s.nome}
                 </option>
               ))}
             </Select>
@@ -476,7 +476,11 @@ function ResumoCondicoes({
         <DescriptionItem label="Módulo" value={dados.moduloNomeRegistrado} />
         <DescriptionItem
           label="Subgrupo"
-          value={dados.subgrupoNomeRegistrado ?? 'Sem Subgrupo'}
+          value={
+            dados.subgrupoExibicao ??
+            dados.subgrupoNomeRegistrado ??
+            'Sem Subgrupo'
+          }
         />
         <DescriptionItem label="Plano" value={dados.plano?.nome} />
         <DescriptionItem label="Ramo" value={dados.plano?.ramo} />

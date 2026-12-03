@@ -378,6 +378,41 @@ public class ApoliceSubgrupoTests : IClassFixture<SeguroIntegrationTestFixture>
             .WithMessage("*já está inativo*");
     }
 
+    [Theory]
+    [InlineData("123456789012345678901234567890", "Matriz (123456789012345678901234567890)")]
+    [InlineData(null, "Matriz")]
+    public async Task SubgrupoExibicao_ListaEDetalhePreservamNomeECodigoBrutos(string? codigo, string esperado)
+    {
+        var apolice = CriarApolice();
+        var subgrupo = new ApoliceSubgrupoModel
+        {
+            PublicId = Guid.NewGuid(), Apolice = apolice, Nome = "Matriz", Codigo = codigo, Ativo = true
+        };
+        _fixture.DbContext.Add(subgrupo);
+        await _fixture.DbContext.SaveChangesAsync();
+        _fixture.DbContext.ChangeTracker.Clear();
+
+        var queries = new ApolicesQueries(_fixture.DbContext, _fixture.ConveniosConsulta);
+        var lista = await new ListarApoliceSubgruposHandler(queries).Handle(
+            new ListarApoliceSubgruposQuery(apolice.PublicId), CancellationToken.None);
+        var detalhe = await new ObterApoliceSubgrupoHandler(queries).Handle(
+            new ObterApoliceSubgrupoPorPublicIdQuery(apolice.PublicId, subgrupo.PublicId), CancellationToken.None);
+        Assert.NotNull(detalhe);
+        var item = Assert.Single(lista);
+        Assert.Equal(subgrupo.PublicId, item.SubgrupoPublicId);
+        Assert.Equal(subgrupo.PublicId, detalhe.SubgrupoPublicId);
+        foreach (var resposta in new[] { item, detalhe })
+        {
+            var json = SubgrupoExibicaoJsonAssert.Serializar(resposta);
+            SubgrupoExibicaoJsonAssert.Texto(json, "nome", "Matriz");
+            SubgrupoExibicaoJsonAssert.Texto(json, "codigo", codigo);
+            SubgrupoExibicaoJsonAssert.Texto(json, "nomeExibicao", esperado);
+        }
+        var persistido = await _fixture.DbContext.ApoliceSubgrupos.AsNoTracking().SingleAsync(s => s.PublicId == subgrupo.PublicId);
+        Assert.Equal("Matriz", persistido.Nome);
+        Assert.Equal(codigo, persistido.Codigo);
+    }
+
     // ── Queries ───────────────────────────────────────────────────────────
 
     [Fact]

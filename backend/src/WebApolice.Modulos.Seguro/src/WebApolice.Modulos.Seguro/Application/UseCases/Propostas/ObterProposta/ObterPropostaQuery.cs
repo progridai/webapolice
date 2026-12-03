@@ -90,6 +90,7 @@ public sealed class PropostaDetalheDto : PropostaDto
     public string? Observacao { get; set; }
     public string? ModuloNomeRegistrado { get; set; }
     public string? SubgrupoNomeRegistrado { get; set; }
+    public string? SubgrupoExibicao { get; set; }
     public IReadOnlyList<PropostaItemDto> Itens { get; set; } = [];
     public IReadOnlyList<PropostaCoberturaDto> Coberturas { get; set; } = [];
     public IReadOnlyList<PropostaBeneficiarioDto> Beneficiarios { get; set; } = [];

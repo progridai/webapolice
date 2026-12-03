@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Npgsql;
+using WebApolice.Integration.Tests.Setup;
 using WebApolice.Modulos.Cadastro.Contracts;
 using WebApolice.Modulos.Seguro.Application.Ports;
 using WebApolice.Modulos.Seguro.Infrastructure.Persistence;
@@ -169,6 +170,50 @@ public partial class PropostasPostgresTests
     }
     [Fact]
     public async Task FinanceiroBancoProtegeIdentidadeMensalValoresESequencia()
+    {
+        // O downgrade pode remover migrations posteriores antes de encontrar o bloqueio financeiro.
+        // Reaplicá-las na fixture compartilhada não recuperaria os dados removidos pelos Down.
+        await using var dedicada = new SeguroIntegrationTestFixture();
+        await dedicada.InitializeAsync();
+        await new PropostasPostgresTests(dedicada).VerificarProtecoesFinanceirasBancoAsync();
+    }
+
+    [Fact]
+    public async Task FinanceiroDowngradePrivadoPreservaBaselineSchemaEDadosCompartilhados()
+    {
+        // Garante dados sentinela mesmo quando este é o primeiro teste da classe a executar.
+        var (command, _, _) = await PrepararModuloAsync();
+        Assert.Equal(1, await fixture.DbContext.Database.ExecuteSqlInterpolatedAsync($"UPDATE seguro.apolice_subgrupo SET codigo='987654321' WHERE apolice_id=(SELECT id FROM seguro.apolice WHERE public_id={command.ApoliceId})"));
+        await using var leitura = LeituraNovaConexao();
+        var migrations = (await fixture.DbContext.Database.GetAppliedMigrationsAsync()).ToArray();
+        var colunas = await ColunasAsync();
+        var subgrupos = await SubgruposAsync();
+        Assert.NotEmpty(migrations);
+        Assert.NotEqual("[]", subgrupos);
+        Assert.True(await leitura.Database.SqlQueryRaw<bool>("""
+            SELECT EXISTS (SELECT 1 FROM information_schema.columns
+                WHERE table_schema='seguro' AND table_name='apolice_subgrupo' AND column_name='codigo') AS "Value"
+            """).SingleAsync());
+
+        await FinanceiroBancoProtegeIdentidadeMensalValoresESequencia();
+
+        Assert.Equal(migrations, (await fixture.DbContext.Database.GetAppliedMigrationsAsync()).ToArray());
+        Assert.Equal(colunas, await ColunasAsync());
+        Assert.Equal(subgrupos, await SubgruposAsync());
+        // Exercita explicitamente o consumidor que falhava após o downgrade, sem ordenação xUnit.
+        await CancelaMesmoComContextoInativoPreservaPendenciaENaoVoltaParaFila();
+
+        Task<string> ColunasAsync() => leitura.Database.SqlQueryRaw<string>("""
+            SELECT jsonb_agg(to_jsonb(c) ORDER BY c.table_name,c.ordinal_position)::text AS "Value"
+            FROM information_schema.columns c WHERE c.table_schema='seguro'
+            """).SingleAsync();
+        Task<string> SubgruposAsync() => leitura.Database.SqlQueryRaw<string>("""
+            SELECT COALESCE(jsonb_agg(to_jsonb(s) ORDER BY s.id),'[]'::jsonb)::text AS "Value"
+            FROM seguro.apolice_subgrupo s
+            """).SingleAsync();
+    }
+
+    private async Task VerificarProtecoesFinanceirasBancoAsync()
     {
         var (id,_,_,_) = await AtivaFinanceiroAsync(); var db=fixture.DbContext;
         var m=await db.PropostaMovimentos.SingleAsync(m=>m.Proposta!.PublicId==id);

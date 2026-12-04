@@ -49,6 +49,29 @@ afterEach(() => {
   document.documentElement.removeAttribute('data-theme');
 });
 describe('Manutenção de vínculos', () => {
+  it.each(['claro', 'escuro', 'sistema'])(
+    'SubgrupoExibicao preserva cadastro.subgrupo de outro domínio somente pelo nome no tema %s',
+    async (tema) => {
+      // cadastro.subgrupo não é seguro.apolice_subgrupo e não possui Código.
+      vi.mocked(listarClienteVinculos).mockResolvedValue({
+        items: [{ ...vinculo, subgrupo: 'Unidade Cadastral' }],
+        page: 1,
+        pageSize: 10,
+        totalCount: 1,
+      });
+      localStorage.setItem('webapolice-tema', tema);
+      render(
+        <ThemeProvider>
+          <ClienteVinculosSection clienteId="cliente" podeAlterar={false} />
+        </ThemeProvider>,
+      );
+      expect(
+        await screen.findByText('Subgrupo: Unidade Cadastral'),
+      ).toBeTruthy();
+      expect(screen.queryByText(/Unidade Cadastral\s*\(/)).toBeNull();
+      expect(screen.queryByText(/null|undefined/)).toBeNull();
+    },
+  );
   it.each(['claro', 'escuro', 'sistema'] as const)(
     'identifica apólices por matrícula do mesmo estipulante no tema %s',
     async (tema) => {

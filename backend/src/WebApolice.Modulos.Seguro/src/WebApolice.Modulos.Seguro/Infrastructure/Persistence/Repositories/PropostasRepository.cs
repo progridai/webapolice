@@ -7,6 +7,7 @@ using WebApolice.Modulos.Seguro.Application.UseCases.Propostas.ListarPropostas;
 using WebApolice.SharedKernel.Application.Models;
 using Microsoft.EntityFrameworkCore;
 using WebApolice.Modulos.Seguro.Application.Ports;
+using WebApolice.Modulos.Seguro.Application;
 using WebApolice.Modulos.Seguro.src.WebApolice.Modulos.Seguro.Infrastructure.Persistence;
 using WebApolice.Modulos.Cadastro.Contracts;
 using WebApolice.Modulos.Seguro.Application.UseCases.Propostas.ObterProposta;
@@ -225,6 +226,9 @@ public sealed class PropostasRepository(SeguroDbContext _dbContext, IClientesPro
             .Select(p => new
             {
                 p.Id, p.ClienteId, p.ClienteVinculoId,
+                SubgrupoVinculado = p.ApoliceSubgrupo != null,
+                SubgrupoNomeAtual = p.ApoliceSubgrupo == null ? null : p.ApoliceSubgrupo.Nome,
+                SubgrupoCodigoAtual = p.ApoliceSubgrupo == null ? null : p.ApoliceSubgrupo.Codigo,
                 Dto = new PropostaDetalheDto
                 {
                     PodePrepararReinclusao = p.LegadoId == null && !p.Vigente && p.CanceladaEm != null && p.ConfirmadaEm != null &&
@@ -265,6 +269,9 @@ public sealed class PropostasRepository(SeguroDbContext _dbContext, IClientesPro
             }).SingleOrDefaultAsync(ct);
         if (registro is null) return null;
         var dto = registro.Dto;
+        dto.SubgrupoExibicao = SubgrupoExibicaoFormatter.Formatar(
+            registro.SubgrupoVinculado ? registro.SubgrupoNomeAtual : dto.SubgrupoNomeRegistrado,
+            registro.SubgrupoVinculado ? registro.SubgrupoCodigoAtual : null);
         var referencias = await clientes.ConsultarReferenciasAsync([registro.ClienteId], [registro.ClienteVinculoId], ct);
         PreencherReferencias(dto, registro.ClienteId, registro.ClienteVinculoId, referencias);
         dto.Itens = await _dbContext.PropostaItems.AsNoTracking().Where(i => i.PropostaId == registro.Id).OrderBy(i => i.Id)

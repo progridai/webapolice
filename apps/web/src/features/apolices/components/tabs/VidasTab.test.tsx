@@ -102,6 +102,147 @@ const mockModulos: ApoliceModuloResult[] = [
 ];
 
 describe('VidasTab', () => {
+  describe.each(['claro', 'escuro', 'sistema'])(
+    'SubgrupoExibicao no tema %s',
+    (tema) => {
+      it.each([
+        {
+          subgrupoCodigo: '987',
+          subgrupoExibicao: 'Subgrupo Atual (987)',
+          esperado: 'Subgrupo Atual (987)',
+        },
+        {
+          subgrupoCodigo: null,
+          subgrupoExibicao: 'Subgrupo Alpha',
+          esperado: 'Subgrupo Alpha',
+        },
+        {
+          subgrupoCodigo: null,
+          subgrupoExibicao: null,
+          esperado: '—',
+          semVinculo: true,
+        },
+      ])('apresenta $esperado na lista de Vidas', (caso) => {
+        const vida = {
+          ...mockVidaSub,
+          apoliceSubgrupoPublicId: caso.semVinculo ? undefined : 'sub-1',
+          subgrupoNome: caso.semVinculo ? undefined : 'Subgrupo Alpha',
+          subgrupoCodigo: caso.subgrupoCodigo,
+          subgrupoExibicao: caso.subgrupoExibicao,
+        };
+        vi.mocked(useApoliceVidas).mockReturnValue({
+          data: { items: [vida], totalCount: 1, page: 1, pageSize: 10 },
+          isLoading: false,
+          error: null,
+          retry: vi.fn().mockResolvedValue(undefined),
+        });
+        localStorage.setItem('webapolice-tema', tema);
+        try {
+          render(
+            <ThemeProvider>
+              <VidasTab publicId="apolice" />
+            </ThemeProvider>,
+          );
+          const linha = screen.getByText('João da Silva').closest('tr');
+          if (!linha) throw new Error('Linha da Vida não encontrada');
+          expect(
+            within(linha).getAllByText(caso.esperado).length,
+          ).toBeGreaterThan(0);
+          expect(linha.textContent).not.toMatch(/null|undefined|\(\s*\)/);
+        } finally {
+          localStorage.removeItem('webapolice-tema');
+          document.documentElement.removeAttribute('data-theme');
+        }
+      });
+
+      it('seleciona Subgrupo pela identificação composta sem enviar descrição no request de edição', async () => {
+        const subgrupo = {
+          ...mockSubgrupos[0],
+          subgrupoPublicId: 'sub-1',
+          nome: 'Subgrupo Alpha',
+          ativo: true,
+          codigo: '987',
+          nomeExibicao: 'Subgrupo Alpha (987)',
+        };
+        vi.mocked(useApoliceSubgrupos).mockReturnValue({
+          data: [subgrupo],
+          isLoading: false,
+          error: null,
+          refetch: vi.fn().mockResolvedValue(undefined),
+        });
+        vi.mocked(useApoliceVidas).mockReturnValue({
+          data: { items: [mockVidaSub], totalCount: 1, page: 1, pageSize: 10 },
+          isLoading: false,
+          error: null,
+          retry: vi.fn().mockResolvedValue(undefined),
+        });
+        vi.mocked(atualizarApoliceVida).mockResolvedValue(undefined);
+        localStorage.setItem('webapolice-tema', tema);
+        try {
+          render(
+            <ThemeProvider>
+              <VidasTab publicId="apolice" />
+            </ThemeProvider>,
+          );
+          fireEvent.click(screen.getByRole('button', { name: 'Editar' }));
+          expect(
+            screen.getByRole('option', { name: subgrupo.nomeExibicao }),
+          ).toHaveProperty('value', 'sub-1');
+          fireEvent.change(screen.getByLabelText(/Vínculo cadastral/), {
+            target: { value: 'vinculo-1' },
+          });
+          fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+          await waitFor(() =>
+            expect(atualizarApoliceVida).toHaveBeenCalledOnce(),
+          );
+          const payload = vi.mocked(atualizarApoliceVida).mock.calls[0]?.[2];
+          expect(payload).toHaveProperty('apoliceSubgrupoPublicId', 'sub-1');
+          expect(payload).not.toHaveProperty('nomeExibicao');
+          expect(payload).not.toHaveProperty('subgrupoExibicao');
+        } finally {
+          localStorage.removeItem('webapolice-tema');
+          document.documentElement.removeAttribute('data-theme');
+        }
+      });
+
+      it.each(['Encerrar', 'Excluir'])(
+        'identifica o Subgrupo da Vida na confirmação de %s',
+        (acao) => {
+          const vida = {
+            ...mockVidaSub,
+            subgrupoCodigo: '987',
+            subgrupoExibicao: 'Subgrupo Alpha (987)',
+          };
+          vi.mocked(useApoliceVidas).mockReturnValue({
+            data: { items: [vida], totalCount: 1, page: 1, pageSize: 10 },
+            isLoading: false,
+            error: null,
+            retry: vi.fn().mockResolvedValue(undefined),
+          });
+          localStorage.setItem('webapolice-tema', tema);
+          try {
+            render(
+              <ThemeProvider>
+                <VidasTab publicId="apolice" />
+              </ThemeProvider>,
+            );
+            fireEvent.click(screen.getByRole('button', { name: acao }));
+            expect(
+              within(screen.getByRole('dialog')).getByText(
+                vida.subgrupoExibicao,
+                { exact: false },
+              ),
+            ).toBeTruthy();
+            expect(inativarApoliceVida).not.toHaveBeenCalled();
+            expect(excluirApoliceVida).not.toHaveBeenCalled();
+          } finally {
+            localStorage.removeItem('webapolice-tema');
+            document.documentElement.removeAttribute('data-theme');
+          }
+        },
+      );
+    },
+  );
   it.each(['claro', 'escuro', 'sistema'] as const)(
     'preserva as datas civis da vigência e o período ausente no tema %s',
     (tema) => {

@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using MediatR;
 using Microsoft.Extensions.Options;
 using WebApolice.Modulos.Cadastro.Contracts;
@@ -12,7 +13,11 @@ using WebApolice.SharedKernel.Application.Exceptions;
 namespace WebApolice.Modulos.Seguro.Application.UseCases.Propostas.RevisarCondicoes;
 
 public sealed record OpcaoCondicoes(Guid PublicId, string Nome);
-public sealed record OpcoesCondicoes(IReadOnlyList<OpcaoCondicoes> Modulos, IReadOnlyList<OpcaoCondicoes> Subgrupos,
+public sealed record OpcaoSubgrupoCondicoes(Guid PublicId, string Nome, string? Codigo)
+{
+    public string NomeExibicao => SubgrupoExibicaoFormatter.Formatar(Nome, Codigo) ?? string.Empty;
+}
+public sealed record OpcoesCondicoes(IReadOnlyList<OpcaoCondicoes> Modulos, IReadOnlyList<OpcaoSubgrupoCondicoes> Subgrupos,
     Guid? ModuloPublicId, Guid? SubgrupoPublicId);
 public sealed record SelecaoCondicoes(int? RevisaoEsperada, Guid? ModuloPublicId, Guid? SubgrupoPublicId);
 public sealed record AplicarCondicoesDados(int? RevisaoEsperada, Guid? ModuloPublicId, Guid? SubgrupoPublicId,
@@ -22,7 +27,12 @@ public sealed record CoberturaCondicoes(Guid? PublicId, Guid? VinculoPublicId, s
     string? Basica, bool? Reajuste, decimal? PremioTitular, decimal? PremioConjuge, bool PremioAjustado,
     decimal? PremioTitularInicial, decimal? PremioConjugeInicial, string? JustificativaAjustePremio);
 public sealed record CondicoesRegistradas(Guid? ModuloPublicId, string? ModuloNomeRegistrado,
-    Guid? SubgrupoPublicId, string? SubgrupoNomeRegistrado, PlanoCondicoes? Plano, IReadOnlyList<CoberturaCondicoes> Coberturas);
+    Guid? SubgrupoPublicId, string? SubgrupoNomeRegistrado, PlanoCondicoes? Plano, IReadOnlyList<CoberturaCondicoes> Coberturas)
+{
+    // Atual/Destino canônicos deixam nulo: não acrescentar a hash, diferenças ou auditoria.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? SubgrupoExibicao { get; init; }
+}
 public sealed record ComparacaoCondicoes(string Comparacao, int RevisaoPreenchimento, CondicoesRegistradas Atual,
     CondicoesRegistradas Modulo, CondicoesRegistradas MantendoAjustes, bool AlteracaoModulo, bool AlteracaoMantendoAjustes);
 public sealed record OpcoesCondicoesQuery(Guid PublicId) : IRequest<OpcoesCondicoes>;
@@ -130,7 +140,7 @@ public sealed class OpcoesCondicoesHandler(IPropostasRepository repository, ICli
         }
         var subgrupos = await repository.ObterSubgruposRevisaoAsync(p.ApoliceId.Value, ct);
         return new(opcoes.OrderBy(o => o.Nome).ThenBy(o => o.PublicId).ToArray(),
-            subgrupos.Select(s => new OpcaoCondicoes(s.PublicId, s.Nome)).ToArray(), p.ApoliceModulo?.PublicId, p.ApoliceSubgrupo?.PublicId);
+            subgrupos.Select(s => new OpcaoSubgrupoCondicoes(s.PublicId, s.Nome, s.Codigo)).ToArray(), p.ApoliceModulo?.PublicId, p.ApoliceSubgrupo?.PublicId);
     }
 }
 
@@ -141,7 +151,18 @@ public sealed class CompararCondicoesHandler(IPropostasRepository repository, IC
     {
         var p = await repository.ObterParaComparacaoAsync(request.PublicId, ct) ?? throw new ValidacaoException("Proposta não encontrada.");
         await RevisaoCondicoes.ValidarAsync(p, request.Dados.RevisaoEsperada, config.Value, relogio, clientes, ct);
-        return (await RevisaoCondicoes.CompararAsync(p, request.Dados, repository, cadastro, ct)).Comparacao;
+        var alvo = await RevisaoCondicoes.CompararAsync(p, request.Dados, repository, cadastro, ct);
+        var atual = SubgrupoExibicaoFormatter.Formatar(
+            p.ApoliceSubgrupo is null ? p.SubgrupoNomeRegistrado : p.ApoliceSubgrupo.Nome,
+            p.ApoliceSubgrupo?.Codigo);
+        var destino = SubgrupoExibicaoFormatter.Formatar(alvo.Subgrupo?.Nome, alvo.Subgrupo?.Codigo);
+        // Enriquecer apenas cópias de apresentação após o cálculo canônico. Aplicar não passa por aqui.
+        return alvo.Comparacao with
+        {
+            Atual = alvo.Comparacao.Atual with { SubgrupoExibicao = atual },
+            Modulo = alvo.Comparacao.Modulo with { SubgrupoExibicao = destino },
+            MantendoAjustes = alvo.Comparacao.MantendoAjustes with { SubgrupoExibicao = destino }
+        };
     }
 }
 

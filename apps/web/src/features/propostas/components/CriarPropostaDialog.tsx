@@ -40,7 +40,10 @@ export function CriarPropostaDialog({
             <DescriptionItem label="Cliente" value={vida.clienteNome} />
             <DescriptionItem label="Matrícula" value={vida.vinculoMatricula} />
             <DescriptionItem label="Estipulante" value={estipulanteNome} />
-            <DescriptionItem label="Subgrupo" value={vida.subgrupoNome} />
+            <DescriptionItem
+              label="Subgrupo"
+              value={vida.subgrupoExibicao ?? vida.subgrupoNome}
+            />
             <DescriptionItem label="Módulo" value={vida.moduloNome} />
           </DescriptionList>
           <p>

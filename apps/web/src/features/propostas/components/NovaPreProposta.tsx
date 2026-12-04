@@ -246,7 +246,7 @@ function SelecionarVida({
     {
       key: 'subgrupo',
       label: 'Subgrupo',
-      render: (v) => v.subgrupoNome || 'Não informado',
+      render: (v) => v.subgrupoExibicao ?? (v.subgrupoNome || 'Não informado'),
     },
     {
       key: 'modulo',

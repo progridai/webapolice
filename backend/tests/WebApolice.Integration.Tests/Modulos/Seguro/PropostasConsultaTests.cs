@@ -104,6 +104,26 @@ public sealed class PropostasConsultaTests(SeguroIntegrationTestFixture fixture)
         Assert.DoesNotContain("BancoAgencia", json);
     }
 
+    [Theory]
+    [InlineData("Nome Histórico")]
+    [InlineData(null)]
+    public async Task SubgrupoExibicao_SemVinculoAtualPreservaFallbackHistoricoSemInventarCodigo(string? nomeHistorico)
+    {
+        var (_, _, proposta) = await PrepararAsync();
+        proposta.SubgrupoNomeRegistrado = nomeHistorico;
+        await fixture.DbContext.SaveChangesAsync();
+        fixture.DbContext.ChangeTracker.Clear();
+        var detalhe = await Repository.ObterDetalheAsync(proposta.PublicId, default);
+        Assert.NotNull(detalhe);
+        Assert.Equal(nomeHistorico, detalhe.SubgrupoNomeRegistrado);
+        var persistido = await fixture.DbContext.Proposta.AsNoTracking().SingleAsync(p => p.PublicId == proposta.PublicId);
+        Assert.Null(persistido.ApoliceSubgrupoId);
+        Assert.Equal(nomeHistorico, persistido.SubgrupoNomeRegistrado);
+        var json = SubgrupoExibicaoJsonAssert.Serializar(detalhe);
+        SubgrupoExibicaoJsonAssert.Texto(json, "subgrupoNomeRegistrado", nomeHistorico);
+        SubgrupoExibicaoJsonAssert.Texto(json, "subgrupoExibicao", nomeHistorico);
+    }
+
     [Fact]
     public async Task HistoricoPreservaEventosENaoOfereceLinkDePropostaOculta()
     {

@@ -68,6 +68,7 @@ export interface PropostaDetalhe extends Proposta {
   observacao: string | null;
   moduloNomeRegistrado: string | null;
   subgrupoNomeRegistrado: string | null;
+  subgrupoExibicao?: string | null;
   historico: {
     dataAlteracao: string;
     motivo: string | null;

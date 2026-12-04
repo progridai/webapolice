@@ -213,7 +213,7 @@ const ApoliceVidaForm: React.FC<ApoliceVidaFormModalProps> = ({
                   <option value="">Selecione...</option>
                   {subgruposDisponiveis.map((s) => (
                     <option key={s.subgrupoPublicId} value={s.subgrupoPublicId}>
-                      {s.nome}
+                      {s.nomeExibicao ?? s.nome}
                     </option>
                   ))}
                 </Select>

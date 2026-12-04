@@ -129,6 +129,52 @@ it.each(['claro', 'escuro', 'sistema'])(
     );
   },
 );
+it.each(['claro', 'escuro', 'sistema'])(
+  'SubgrupoExibicao na seleção e confirmação da nova pré proposta no tema %s',
+  async (tema) => {
+    const vidaAtual = {
+      ...vida,
+      subgrupoCodigo: '987',
+      subgrupoExibicao: 'Subgrupo Atual (987)',
+    };
+    vi.mocked(listarApoliceVidas).mockResolvedValue({
+      ...vidaPage,
+      items: [vidaAtual],
+    });
+    localStorage.setItem('webapolice-tema', tema);
+    try {
+      render(
+        <ThemeProvider>
+          <PropostasPage />
+        </ThemeProvider>,
+      );
+      abrir();
+      await selecionarApolice();
+      expect(await screen.findByText(vidaAtual.subgrupoExibicao)).toBeTruthy();
+      expect(screen.queryByText('Subgrupo A')).toBeNull();
+      await selecionarVida();
+      expect(
+        within(screen.getByRole('dialog')).getByText(
+          vidaAtual.subgrupoExibicao,
+        ),
+      ).toBeTruthy();
+      expect(listarApolices).toHaveBeenCalledOnce();
+      expect(listarApoliceVidas).toHaveBeenCalledOnce();
+      confirmar();
+      await waitFor(() =>
+        expect(criarPropostaDaVida).toHaveBeenCalledWith(
+          'apolice-A',
+          'vida-A',
+          undefined,
+        ),
+      );
+      expect(vida.subgrupoNome).toBe('Subgrupo A');
+    } finally {
+      localStorage.removeItem('webapolice-tema');
+      document.documentElement.removeAttribute('data-theme');
+    }
+  },
+);
 it.each(['permissao', 'modulo', 'recurso'])(
   'oculta criação sem %s e não consulta seleções',
   (caso) => {

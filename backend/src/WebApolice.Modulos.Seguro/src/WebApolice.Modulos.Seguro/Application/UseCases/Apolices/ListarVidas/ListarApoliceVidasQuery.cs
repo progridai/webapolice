@@ -29,5 +29,9 @@ public sealed record ApoliceVidaResult(
     string? Observacao,
     Guid? ClienteVinculoPublicId = null,
     string? VinculoMatricula = null,
-    bool PossuiPropostas = false
-);
+    bool PossuiPropostas = false,
+    string? SubgrupoCodigo = null
+)
+{
+    public string? SubgrupoExibicao => SubgrupoExibicaoFormatter.Formatar(SubgrupoNome, SubgrupoCodigo);
+}
